@@ -18,6 +18,9 @@ class StudentResource extends JsonResource
             'id' => $this->id,
             'student' => $this->student,
             'email' => $this->email,
+            'profile_image' => $this->profile_image
+                ? asset('storage/' . $this->profile_image) 
+                : null, 
             'course' => $this->course,
             'applied_university' => $this->applied_university,
             'status' => $this->status,
