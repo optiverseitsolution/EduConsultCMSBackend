@@ -21,7 +21,29 @@ class UniversityController extends Controller
     {
         $data = $request->validated();
 
-        $imagePath = $request->file('logo')->store('university', 'public');
+        $imagePath = null;
+
+        if ($request->hasFile('logo')) {
+            $uploadedFile = $request->file('logo');
+            
+            $fileHash = md5_file($uploadedFile->getRealPath());
+            
+            $existingUniversity = University::whereNotNull('logo')
+                ->get()
+                ->first(function ($university) use ($fileHash) {
+                    $existingPath = storage_path('app/public/' . $university->logo);
+                    if (file_exists($existingPath)) {
+                        return md5_file($existingPath) === $fileHash;
+                    }
+                    return false;
+                });
+            
+            if ($existingUniversity) {
+                $imagePath = $existingUniversity->logo;
+            } else {
+                $imagePath = $uploadedFile->store('university', 'public');
+            }
+        }
 
         $university = new University();
         $university->logo = $imagePath;
@@ -50,8 +72,26 @@ class UniversityController extends Controller
         $data = $request->validated();
         
         if ($request->hasFile('logo')) {
-            $imagePath = $request->file('logo')->store('university', 'public');
-            $university->logo = $imagePath;
+            $uploadedFile = $request->file('logo');
+            
+            $fileHash = md5_file($uploadedFile->getRealPath());
+            
+            $existingUniversity = University::whereNotNull('logo')
+                ->where('id', '!=', $university->id)
+                ->get()
+                ->first(function ($university) use ($fileHash) {
+                    $existingPath = storage_path('app/public/' . $university->logo);
+                    if (file_exists($existingPath)) {
+                        return md5_file($existingPath) === $fileHash;
+                    }
+                    return false;
+                });
+            
+            if ($existingUniversity) {
+                $university->logo = $existingUniversity->logo;
+            } else {
+                $university->logo = $uploadedFile->store('university', 'public');
+            }
         }
 
         $university->university_name = $data['university_name'];

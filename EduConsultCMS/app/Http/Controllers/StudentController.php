@@ -22,7 +22,30 @@ class StudentController extends Controller
     {
         $data = $request->validated();
 
-        $imagePath = $request->file('profile_image')->store('profile', 'public');
+        $imagePath = null;
+        
+        if ($request->hasFile('profile_image')) {
+            $uploadedFile = $request->file('profile_image');
+            
+            $fileHash = md5_file($uploadedFile->getRealPath());
+            
+            // Check if any existing student has the same image
+            $existingStudent = Student::whereNotNull('profile_image')
+                ->get()
+                ->first(function ($student) use ($fileHash) {
+                    $existingPath = storage_path('app/public/' . $student->profile_image);
+                    if (file_exists($existingPath)) {
+                        return md5_file($existingPath) === $fileHash;
+                    }
+                    return false;
+                });
+            
+            if ($existingStudent) {
+                $imagePath = $existingStudent->profile_image;
+            } else {
+                $imagePath = $uploadedFile->store('profile', 'public');
+            }
+        }
 
         $student = new Student();
         $student->student = $data['student'];
@@ -51,8 +74,27 @@ class StudentController extends Controller
         $data = $request->validated();
         
         if ($request->hasFile('profile_image')) {
-            $imagePath = $request->file('profile_image')->store('profile', 'public');
-            $student->profile_image = $imagePath;
+            $uploadedFile = $request->file('profile_image');
+            
+            $fileHash = md5_file($uploadedFile->getRealPath());
+            
+            // Check if any existing student has the same image
+            $existingStudent = Student::whereNotNull('profile_image')
+                ->where('id', '!=', $student->id)
+                ->get()
+                ->first(function ($student) use ($fileHash) {
+                    $existingPath = storage_path('app/public/' . $student->profile_image);
+                    if (file_exists($existingPath)) {
+                        return md5_file($existingPath) === $fileHash;
+                    }
+                    return false;
+                });
+            
+            if ($existingStudent) {
+                $student->profile_image = $existingStudent->profile_image;
+            } else {
+                $student->profile_image = $uploadedFile->store('profile', 'public');
+            }
         }
 
         $student->student = $data['student'];
@@ -75,7 +117,7 @@ class StudentController extends Controller
         return response()->noContent();
     }
 
-     public function studentStatus(StudentStatusRequest $request, Student $student)
+    public function studentStatus(StudentStatusRequest $request, Student $student)
     {
         $data = $request->validated();
          
