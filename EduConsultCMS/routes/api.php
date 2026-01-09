@@ -31,15 +31,6 @@ Route::patch('courses/{id}/status', [CourseController::class, 'toggleStatus']);
 
 
 //// COunsellor ROute
-//use App\Http\Controllers\Api\CounselorController;
-//// NAme and group
-//Route::get('counselors', [CounselorController::class, 'index']);
-//Route::post('counselors', [CounselorController::class, 'store']);
-//Route::get('counselors/{id}', [CounselorController::class, 'show']);
-//Route::put('counselors/{id}', [CounselorController::class, 'update']);
-//Route::patch('counselors/{id}', [CounselorController::class, 'update']);
-//Route::delete('counselors/{id}', [CounselorController::class, 'destroy']);
-//Route::patch('counselors/{id}/status', [CounselorController::class, 'toggleStatus']);
 
 use App\Http\Controllers\Api\CounselorController;
 
@@ -61,6 +52,8 @@ Route::prefix('counselors')
         // PUT/PATCH: /api/counselors/{id}
         Route::match(['put', 'patch'], '/{id}', [CounselorController::class, 'update'])
             ->name('counselorupdate');
+//        Route::put('/{id}', [CounselorController::class, 'update'])
+//            ->name('counselorupdate');
 
         // DELETE: /api/counselors/{id}
         Route::delete('/{id}', [CounselorController::class, 'destroy'])
@@ -69,4 +62,31 @@ Route::prefix('counselors')
         // PATCH: /api/counselors/{id}/status
         Route::patch('/{id}/status', [CounselorController::class, 'toggleStatus'])
             ->name('counselorstatus');
+    });
+
+//FreeStructure
+use App\Http\Controllers\Api\FeeStructureController;
+
+Route::prefix('fee-structures')
+    ->group(function () {
+
+        // GET: /api/fee-structures
+        Route::get('/', [FeeStructureController::class, 'index'])
+            ->name('feestructureindex');
+
+        // POST: /api/fee-structures
+        Route::post('/', [FeeStructureController::class, 'store'])
+            ->name('feestructurestore');
+
+        // GET: /api/fee-structures/{id}
+        Route::get('/{id}', [FeeStructureController::class, 'show'])
+            ->name('feestructureshow');
+
+        // PUT/PATCH: /api/fee-structures/{id}
+        Route::match(['put', 'patch'], '/{id}', [FeeStructureController::class, 'update'])
+            ->name('feestructureupdate');
+
+        // DELETE: /api/fee-structures/{id}
+        Route::delete('/{id}', [FeeStructureController::class, 'destroy'])
+            ->name('feestructuredestroy');
     });

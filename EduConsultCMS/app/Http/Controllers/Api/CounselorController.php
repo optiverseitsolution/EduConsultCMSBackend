@@ -1,54 +1,4 @@
 <?php
-//
-//namespace App\Http\Controllers\Api;
-//
-//use App\Http\Controllers\Controller;
-//use Illuminate\Http\Request;
-//
-//class CounselorController extends Controller
-//{
-//    /**
-//     * Display a listing of the resource.
-//     */
-//    public function index()
-//    {
-//        //
-//    }
-//
-//    /**
-//     * Store a newly created resource in storage.
-//     */
-//    public function store(Request $request)
-//    {
-//        //
-//    }
-//
-//    /**
-//     * Display the specified resource.
-//     */
-//    public function show(string $id)
-//    {
-//        //
-//    }
-//
-//    /**
-//     * Update the specified resource in storage.
-//     */
-//    public function update(Request $request, string $id)
-//    {
-//        //
-//    }
-//
-//    /**
-//     * Remove the specified resource from storage.
-//     */
-//    public function destroy(string $id)
-//    {
-//        //
-//    }
-//}
-
-
 //namespace App\Http\Controllers\Api;
 //
 //use App\Http\Controllers\Controller;
@@ -74,45 +24,36 @@
 //    }
 //
 //    // POST: /api/counselors
-//
 //    public function store(Request $request)
 //    {
-//        $request->validate([
-//            'name'                => 'required|string',
-//            'email'               => 'required|email|unique:counselors,email',
-//            'counseling_country'  => 'required|string',
-//            'image'               => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-//            'status'              => 'required|boolean'
+//        $data = $request->validate([
+//            'name' => 'required|string',
+//            'email' => 'required|email|unique:counselors,email',
+//            'counseling_country' => 'required|string',
+//            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+//            'status' => 'required|boolean'
 //        ]);
 //
-//        $imagePath = null;
+//        $imageName = null;
 //
 //        if ($request->hasFile('image')) {
-//            $imagePath = $request->file('image')->store('counselors', 'public');
+//            $imageName = time() . '.' . $request->image->extension();
+//            $request->image->move(public_path('images/counselor'), $imageName);
 //        }
 //
-//        try {
-//            $counselor = Counselor::create([
-//                'name'               => $request->name,
-//                'email'              => $request->email,
-//                'counseling_country' => $request->counseling_country,
-//                'image'              => $imagePath,
-//                'status'             => $request->status
-//            ]);
+//        $counselor = new Counselor();
+//        $counselor->name = $data['name'];
+//        $counselor->email = $data['email'];
+//        $counselor->counseling_country = $data['counseling_country'];
+//        $counselor->image = $imageName;
+//        $counselor->status = $data['status'];
+//        $counselor->save();
 //
-//            return response()->json([
-//                'success' => true,
-//                'message' => 'Counselor created successfully',
-//                'data' => $counselor
-//            ], 201);
-//
-//        } catch (\Exception $e) {
-//            return response()->json([
-//                'success' => false,
-//                'message' => 'Failed to create counselor',
-//                'error' => $e->getMessage()
-//            ], 500);
-//        }
+//        return response()->json([
+//            'success' => true,
+//            'message' => 'Counselor created successfully',
+//            'data' => $counselor
+//        ], 201);
 //    }
 //
 //    // GET: /api/counselors/{id}
@@ -129,7 +70,7 @@
 //    {
 //        $counselor = Counselor::findOrFail($id);
 //
-//        $request->validate([
+//        $data = $request->validate([
 //            'name' => 'required|string',
 //            'email' => 'required|email|unique:counselors,email,' . $id,
 //            'counseling_country' => 'required|string',
@@ -138,18 +79,38 @@
 //        ]);
 //
 //        if ($request->hasFile('image')) {
-//            if ($counselor->image) {
-//                Storage::disk('public')->delete($counselor->image);
+//
+//            $uploadedFile = $request->file('image');
+//            $fileHash = md5_file($uploadedFile->getRealPath());
+//
+//            $existingCounselor = Counselor::whereNotNull('image')
+//                ->where('id', '!=', $id)
+//                ->get()
+//                ->first(function ($c) use ($fileHash) {
+//                    $existingPath = storage_path('app/public/' . $c->image);
+//
+//                    if (file_exists($existingPath)) {
+//                        return md5_file($existingPath) === $fileHash;
+//                    }
+//                    return false;
+//                });
+//
+//            if ($existingCounselor) {
+//                $counselor->image = $existingCounselor->image;
+//            } else {
+//                // delete old image only if new one is stored
+//                if ($counselor->image) {
+//                    Storage::disk('public')->delete($counselor->image);
+//                }
+//                $counselor->image = $uploadedFile->store('counselors', 'public');
 //            }
-//            $counselor->image = $request->file('image')->store('counselors', 'public');
 //        }
 //
-//        $counselor->update($request->only([
-//            'name',
-//            'email',
-//            'counseling_country',
-//            'status'
-//        ]));
+//        $counselor->name = $data['name'];
+//        $counselor->email = $data['email'];
+//        $counselor->counseling_country = $data['counseling_country'];
+//        $counselor->status = $data['status'];
+//        $counselor->save();
 //
 //        return response()->json([
 //            'success' => true,
@@ -200,7 +161,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Counselor;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class CounselorController extends Controller
 {
@@ -230,37 +190,18 @@ class CounselorController extends Controller
             'status' => 'required|boolean'
         ]);
 
-        $imagePath = null;
+        $imageName = null;
 
         if ($request->hasFile('image')) {
-
-            $uploadedFile = $request->file('image');
-            $fileHash = md5_file($uploadedFile->getRealPath());
-
-            // Find existing counselor with same image hash
-            $existingCounselor = Counselor::whereNotNull('image')
-                ->get()
-                ->first(function ($counselor) use ($fileHash) {
-                    $existingPath = storage_path('app/public/' . $counselor->image);
-
-                    if (file_exists($existingPath)) {
-                        return md5_file($existingPath) === $fileHash;
-                    }
-                    return false;
-                });
-
-            if ($existingCounselor) {
-                $imagePath = $existingCounselor->image;
-            } else {
-                $imagePath = $uploadedFile->store('counselors', 'public');
-            }
+            $imageName = time() . '.' . $request->image->extension();
+            $request->image->move(public_path('images/counselor'), $imageName);
         }
 
         $counselor = new Counselor();
         $counselor->name = $data['name'];
         $counselor->email = $data['email'];
         $counselor->counseling_country = $data['counseling_country'];
-        $counselor->image = $imagePath;
+        $counselor->image = $imageName;
         $counselor->status = $data['status'];
         $counselor->save();
 
@@ -295,30 +236,16 @@ class CounselorController extends Controller
 
         if ($request->hasFile('image')) {
 
-            $uploadedFile = $request->file('image');
-            $fileHash = md5_file($uploadedFile->getRealPath());
-
-            $existingCounselor = Counselor::whereNotNull('image')
-                ->where('id', '!=', $id)
-                ->get()
-                ->first(function ($c) use ($fileHash) {
-                    $existingPath = storage_path('app/public/' . $c->image);
-
-                    if (file_exists($existingPath)) {
-                        return md5_file($existingPath) === $fileHash;
-                    }
-                    return false;
-                });
-
-            if ($existingCounselor) {
-                $counselor->image = $existingCounselor->image;
-            } else {
-                // delete old image only if new one is stored
-                if ($counselor->image) {
-                    Storage::disk('public')->delete($counselor->image);
-                }
-                $counselor->image = $uploadedFile->store('counselors', 'public');
+            // Delete old image
+            if ($counselor->image && file_exists(public_path('images/counselor/' . $counselor->image))) {
+                unlink(public_path('images/counselor/' . $counselor->image));
             }
+
+            // Upload new image
+            $imageName = time() . '.' . $request->image->extension();
+            $request->image->move(public_path('images/counselor'), $imageName);
+
+            $counselor->image = $imageName;
         }
 
         $counselor->name = $data['name'];
@@ -339,8 +266,8 @@ class CounselorController extends Controller
     {
         $counselor = Counselor::findOrFail($id);
 
-        if ($counselor->image) {
-            Storage::disk('public')->delete($counselor->image);
+        if ($counselor->image && file_exists(public_path('images/counselor/' . $counselor->image))) {
+            unlink(public_path('images/counselor/' . $counselor->image));
         }
 
         $counselor->delete();
