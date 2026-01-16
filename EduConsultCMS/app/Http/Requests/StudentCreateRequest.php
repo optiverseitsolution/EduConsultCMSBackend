@@ -16,10 +16,11 @@ class StudentCreateRequest extends FormRequest
     {
         return [
             'student' => ['required', 'string'],
+            'profile_image' => ['required', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
             'course' => ['required', 'string'],
             'applied_university' => ['required', 'string'],
             'status' => ['required', 'boolean'],
-            'application' => 'required|in:Approved,Pending,Under Review',
+            'application' => ['required', 'in:Approved,Pending,Under Review'],
             'counselor' => ['nullable', 'string'],
             'email' => [
                 'required',
