@@ -4,33 +4,41 @@ use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
 
 
-
-
 Route::apiResource('students', StudentController::class);
 
 use App\Http\Controllers\Api\CourseController;
 
-// GET all courses
-Route::get('courses', [CourseController::class, 'index']);
+Route::prefix('courses')
+    ->name('courses.')
+    ->group(function () {
 
-// CREATE course
-Route::post('courses', [CourseController::class, 'store']);
+        // GET all courses
+        Route::get('/', [CourseController::class, 'index'])
+            ->name('courseindex');
 
-// GET single course
-Route::get('courses/{id}', [CourseController::class, 'show']);
+        // CREATE course
+        Route::post('/', [CourseController::class, 'store'])
+            ->name('coursestore');
 
-// UPDATE course (PUT or PATCH)
-Route::put('courses/{id}', [CourseController::class, 'update']);
-Route::patch('courses/{id}', [CourseController::class, 'update']);
+        // GET single course
+        Route::get('/{id}', [CourseController::class, 'show'])
+            ->name('courseshow');
 
-// DELETE course
-Route::delete('courses/{id}', [CourseController::class, 'destroy']);
+        // UPDATE course (PUT or PATCH)
+        Route::put('/{id}', [CourseController::class, 'update'])
+            ->name('courseupdate');
+        Route::patch('/{id}', [CourseController::class, 'update']);
 
-// UPDATE status only
-Route::patch('courses/{id}/status', [CourseController::class, 'toggleStatus']);
+        // DELETE course
+        Route::delete('/{id}', [CourseController::class, 'destroy'])
+            ->name('coursedestroy');
 
+        // UPDATE status only
+        Route::patch('/{id}/status', [CourseController::class, 'toggleStatus'])
+            ->name('coursetoggleStatus');
+    });
 
-//// COunsellor ROute
+///Counselor Route
 
 use App\Http\Controllers\Api\CounselorController;
 
