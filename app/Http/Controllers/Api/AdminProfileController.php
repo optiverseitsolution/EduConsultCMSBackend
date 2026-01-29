@@ -1,6 +1,5 @@
 <?php
 
-// app/Http/Controllers/Api/AdminProfileController.php
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
@@ -10,24 +9,6 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminProfileController extends Controller
 {
-    // GET: /api/admin/profile/{id}
-//    public function show($id)
-//    {
-//        $admin = User::find($id);
-//
-//        if (!$admin) {
-//            return response()->json([
-//                'success' => false,
-//                'message' => 'Admin not found'
-//            ], 404);
-//        }
-//
-//        return response()->json([
-//            'success' => true,
-//            'data' => $admin
-//        ]);
-//    }
-
     public function show($id)
     {
         $admin = User::find($id);
