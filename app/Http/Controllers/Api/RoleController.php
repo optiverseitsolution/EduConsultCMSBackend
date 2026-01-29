@@ -178,9 +178,7 @@ use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
 {
-    // =========================
-    // 1. LIST ALL ROLES
-    // =========================
+
     public function index()
     {
         $roles = Role::with('permissions')->get()->map(function ($role) {
