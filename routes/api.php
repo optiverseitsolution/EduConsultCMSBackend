@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Api\AdminProfileController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Api\CounselorController;
 use App\Http\Controllers\Api\CourseController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\FeeStructureController;
+use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\ConsultancyController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\UniversityController;
@@ -142,8 +144,22 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{id}', [FeeStructureController::class, 'destroy'])
             ->name('fee-structures.destroy');
     });
+
+    Route::prefix('admin')->group(function () {
+        Route::get('profile/{id}', [AdminProfileController::class, 'show']);
+        Route::put('profile/{id}', [AdminProfileController::class, 'update']);
+        Route::put('profile/{id}/change-password', [AdminProfileController::class, 'changePassword']);
+    });
+
+    // Role Route
+    Route::get('roles', [RoleController::class, 'index']);
+    Route::post('roles', [RoleController::class, 'store']);
+    Route::get('roles/{id}', [RoleController::class, 'show']);
+    Route::put('roles/{id}', [RoleController::class, 'update']);
+    Route::delete('roles/{id}', [RoleController::class, 'destroy']);
+
+    // Optional: manage permissions separately
+    Route::get('roles/{id}/permissions', [RoleController::class, 'permissions']);
+    Route::put('roles/{id}/permissions', [RoleController::class, 'assignPermissions']);
+
 });
-
-
-
-
