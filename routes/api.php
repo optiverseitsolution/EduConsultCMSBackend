@@ -5,14 +5,14 @@ use App\Http\Controllers\StudentController;
 use App\Http\Controllers\UniversityController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
-
-
-
-
+use App\Http\Controllers\Api\CourseController;
+use App\Http\Controllers\Api\CounselorController;
+use App\Http\Controllers\Api\FeeStructureController;
+use App\Http\Controllers\Api\AdminProfileController;
+use App\Http\Controllers\Api\RoleController;
 
 Route::apiResource('users', UserController::class);
 Route::patch('/users/{user}/status', [UserController::class, 'userStatus']);
-
 
 Route::apiResource('students', StudentController::class);
 Route::patch('/students/{student}/status', [StudentController::class, 'studentStatus']);
@@ -22,8 +22,6 @@ Route::patch('/universities/{university}/status', [UniversityController::class, 
 
 Route::apiResource('consultancies', ConsultancyController::class);
 Route::patch('/consultancies/{consultancy}/status', [ConsultancyController::class, 'consultancyStatus']);
-
-use App\Http\Controllers\Api\CourseController;
 
 Route::prefix('courses')
     ->name('courses.')
@@ -56,9 +54,6 @@ Route::prefix('courses')
     });
 
 ///Counselor Route
-
-use App\Http\Controllers\Api\CounselorController;
-
 Route::prefix('counselors')
     ->group(function () {
 
@@ -77,8 +72,6 @@ Route::prefix('counselors')
         // PUT/PATCH: /api/counselors/{id}
         Route::match(['put', 'patch'], '/{id}', [CounselorController::class, 'update'])
             ->name('counselorupdate');
-//        Route::put('/{id}', [CounselorController::class, 'update'])
-//            ->name('counselorupdate');
 
         // DELETE: /api/counselors/{id}
         Route::delete('/{id}', [CounselorController::class, 'destroy'])
@@ -90,8 +83,6 @@ Route::prefix('counselors')
     });
 
 //FreeStructure
-use App\Http\Controllers\Api\FeeStructureController;
-
 Route::prefix('fee-structures')
     ->group(function () {
 
@@ -115,3 +106,20 @@ Route::prefix('fee-structures')
         Route::delete('/{id}', [FeeStructureController::class, 'destroy'])
             ->name('feestructuredestroy');
     });
+
+Route::prefix('admin')->group(function () {
+    Route::get('profile/{id}', [AdminProfileController::class, 'show']);
+    Route::put('profile/{id}', [AdminProfileController::class, 'update']);
+    Route::put('profile/{id}/change-password', [AdminProfileController::class, 'changePassword']);
+});
+
+// Role Route
+Route::get('roles', [RoleController::class, 'index']);
+Route::post('roles', [RoleController::class, 'store']);
+Route::get('roles/{id}', [RoleController::class, 'show']);
+Route::put('roles/{id}', [RoleController::class, 'update']);
+Route::delete('roles/{id}', [RoleController::class, 'destroy']);
+
+// Optional: manage permissions separately
+Route::get('roles/{id}/permissions', [RoleController::class, 'permissions']);
+Route::put('roles/{id}/permissions', [RoleController::class, 'assignPermissions']);
