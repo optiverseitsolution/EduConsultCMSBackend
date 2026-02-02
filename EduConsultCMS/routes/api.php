@@ -1,5 +1,11 @@
 <?php
 
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Api\CounselorController;
+use App\Http\Controllers\Api\CourseController;
+use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\FeeStructureController;
 use App\Http\Controllers\ConsultancyController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\UniversityController;
@@ -7,111 +13,137 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 
+// Public Routes
+Route::post('/register', [RegisterController::class, 'register'])
+    ->name('register');
+
+Route::post('/login', [LoginController::class, 'login'])
+    ->name('login');
 
 
+// Protected Routes
+Route::middleware('auth:sanctum')->group(function () {
+    
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard');
 
-Route::apiResource('users', UserController::class);
-Route::patch('/users/{user}/status', [UserController::class, 'userStatus']);
+    Route::get('/profile', function () {
+        return auth()->user();
+    })->name('profile');
 
+    // Logout 
+    Route::post('/logout', [LoginController::class, 'logout'])
+        ->name('logout');
 
-Route::apiResource('students', StudentController::class);
-Route::patch('/students/{student}/status', [StudentController::class, 'studentStatus']);
+    // Users routes
+    Route::prefix('users')->group(function () {
+        Route::post('/', [UserController::class, 'store'])
+            ->name('users.store');
+        Route::put('/{user}', [UserController::class, 'update'])
+            ->name('users.update');
+        Route::patch('/{user}/status', [UserController::class, 'userStatus'])
+            ->name('users.status');
+        Route::get('/', [UserController::class, 'index'])
+            ->name('users.index');
+        Route::delete('/{user}', [UserController::class, 'destroy'])
+            ->name('users.destroy');
+    });
 
-Route::apiResource('universities', UniversityController::class);
-Route::patch('/universities/{university}/status', [UniversityController::class, 'universityStatus']);
+    // Students routes
+    Route::prefix('students')->group(function () {
+        Route::post('/', [StudentController::class, 'store'])
+            ->name('students.store');
+        Route::get('/{student}', [StudentController::class, 'show'])
+            ->name('students.show');
+        Route::put('/{student}', [StudentController::class, 'update'])
+            ->name('students.update');
+        Route::patch('/{student}/status', [StudentController::class, 'studentStatus'])
+            ->name('students.status');
+        Route::get('/', [StudentController::class, 'index'])
+            ->name('students.index');
+        Route::delete('/{student}', [StudentController::class, 'destroy'])
+            ->name('students.destroy');
+    });
 
-Route::apiResource('consultancies', ConsultancyController::class);
-Route::patch('/consultancies/{consultancy}/status', [ConsultancyController::class, 'consultancyStatus']);
+    // Universities routes
+    Route::prefix('universities')->group(function () {
+        Route::post('/', [UniversityController::class, 'store'])
+            ->name('universities.store');
+        Route::get('/{university}', [UniversityController::class, 'show'])
+            ->name('universities.show');
+        Route::put('/{university}', [UniversityController::class, 'update'])
+            ->name('universities.update');
+        Route::patch('/{university}/status', [UniversityController::class, 'universityStatus'])
+            ->name('universities.status');
+        Route::get('/', [UniversityController::class, 'index'])
+            ->name('universities.index');
+        Route::delete('/{university}', [UniversityController::class, 'destroy'])
+            ->name('universities.destroy');
+    });
 
-use App\Http\Controllers\Api\CourseController;
+    // Consultancies routes
+    Route::prefix('consultancies')->group(function () {
+        Route::post('/', [ConsultancyController::class, 'store'])
+            ->name('consultancies.store');
+        Route::get('/{consultancy}', [ConsultancyController::class, 'show'])
+            ->name('consultancies.show');
+        Route::put('/{consultancy}', [ConsultancyController::class, 'update'])
+            ->name('consultancies.update');
+        Route::patch('/{consultancy}/status', [ConsultancyController::class, 'consultancyStatus'])
+            ->name('consultancies.status');
+        Route::get('/', [ConsultancyController::class, 'index'])
+            ->name('consultancies.index');
+        Route::delete('/{consultancy}', [ConsultancyController::class, 'destroy'])
+            ->name('consultancies.destroy');
+    });
 
-Route::prefix('courses')
-    ->name('courses.')
-    ->group(function () {
-
-        // GET all courses
-        Route::get('/', [CourseController::class, 'index'])
-            ->name('courseindex');
-
-        // CREATE course
+    // Courses routes
+    Route::prefix('courses')->group(function () {
         Route::post('/', [CourseController::class, 'store'])
-            ->name('coursestore');
-
-        // GET single course
+            ->name('courses.store');
         Route::get('/{id}', [CourseController::class, 'show'])
-            ->name('courseshow');
-
-        // UPDATE course (PUT or PATCH)
+            ->name('courses.show');
         Route::put('/{id}', [CourseController::class, 'update'])
-            ->name('courseupdate');
-        Route::patch('/{id}', [CourseController::class, 'update']);
-
-        // DELETE course
-        Route::delete('/{id}', [CourseController::class, 'destroy'])
-            ->name('coursedestroy');
-
-        // UPDATE status only
+            ->name('courses.update');
         Route::patch('/{id}/status', [CourseController::class, 'toggleStatus'])
-            ->name('coursetoggleStatus');
+            ->name('courses.status');
+        Route::get('/', [CourseController::class, 'index'])
+            ->name('courses.index');
+        Route::delete('/{id}', [CourseController::class, 'destroy'])
+            ->name('courses.destroy');
     });
 
-///Counselor Route
-
-use App\Http\Controllers\Api\CounselorController;
-
-Route::prefix('counselors')
-    ->group(function () {
-
-        // GET: /api/counselors
-        Route::get('/', [CounselorController::class, 'index'])
-            ->name('counselorindex');
-
-        // POST: /api/counselors
+    // Counselors routes
+    Route::prefix('counselors')->group(function () {
         Route::post('/', [CounselorController::class, 'store'])
-            ->name('counselorstore');
-
-        // GET: /api/counselors/{id}
+            ->name('counselors.store');
         Route::get('/{id}', [CounselorController::class, 'show'])
-            ->name('counselorshow');
-
-        // PUT/PATCH: /api/counselors/{id}
-        Route::match(['put', 'patch'], '/{id}', [CounselorController::class, 'update'])
-            ->name('counselorupdate');
-//        Route::put('/{id}', [CounselorController::class, 'update'])
-//            ->name('counselorupdate');
-
-        // DELETE: /api/counselors/{id}
-        Route::delete('/{id}', [CounselorController::class, 'destroy'])
-            ->name('counselordestroy');
-
-        // PATCH: /api/counselors/{id}/status
+            ->name('counselors.show');
+        Route::put('/{id}', [CounselorController::class, 'update'])
+            ->name('counselors.update');
         Route::patch('/{id}/status', [CounselorController::class, 'toggleStatus'])
-            ->name('counselorstatus');
+            ->name('counselors.status');
+        Route::get('/', [CounselorController::class, 'index'])
+            ->name('counselors.index');
+        Route::delete('/{id}', [CounselorController::class, 'destroy'])
+            ->name('counselors.destroy');
     });
 
-//FreeStructure
-use App\Http\Controllers\Api\FeeStructureController;
-
-Route::prefix('fee-structures')
-    ->group(function () {
-
-        // GET: /api/fee-structures
-        Route::get('/', [FeeStructureController::class, 'index'])
-            ->name('feestructureindex');
-
-        // POST: /api/fee-structures
+    // Fee Structure routes
+    Route::prefix('fee-structures')->group(function () {
         Route::post('/', [FeeStructureController::class, 'store'])
-            ->name('feestructurestore');
-
-        // GET: /api/fee-structures/{id}
+            ->name('fee-structures.store');
         Route::get('/{id}', [FeeStructureController::class, 'show'])
-            ->name('feestructureshow');
-
-        // PUT/PATCH: /api/fee-structures/{id}
-        Route::match(['put', 'patch'], '/{id}', [FeeStructureController::class, 'update'])
-            ->name('feestructureupdate');
-
-        // DELETE: /api/fee-structures/{id}
+            ->name('fee-structures.show');
+        Route::put('/{id}', [FeeStructureController::class, 'update'])
+            ->name('fee-structures.update');
+        Route::get('/', [FeeStructureController::class, 'index'])
+            ->name('fee-structures.index');
         Route::delete('/{id}', [FeeStructureController::class, 'destroy'])
-            ->name('feestructuredestroy');
+            ->name('fee-structures.destroy');
     });
+});
+
+
+
+
