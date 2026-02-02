@@ -10,6 +10,8 @@ use App\Http\Controllers\ConsultancyController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\UniversityController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\Api\RoleController;
+use App\Http\Controllers\Api\AdminProfileController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -23,7 +25,7 @@ Route::post('/login', [LoginController::class, 'login'])
 
 // Protected Routes
 Route::middleware('auth:sanctum')->group(function () {
-    
+
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
@@ -31,7 +33,7 @@ Route::middleware('auth:sanctum')->group(function () {
         return auth()->user();
     })->name('profile');
 
-    // Logout 
+    // Logout
     Route::post('/logout', [LoginController::class, 'logout'])
         ->name('logout');
 
@@ -142,8 +144,23 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{id}', [FeeStructureController::class, 'destroy'])
             ->name('fee-structures.destroy');
     });
+
+    // Role Routes
+    Route::get('roles', [RoleController::class, 'index']);
+    Route::post('roles', [RoleController::class, 'store']);
+    Route::get('roles/{id}', [RoleController::class, 'show']);
+    Route::put('roles/{id}', [RoleController::class, 'update']);
+    Route::delete('roles/{id}', [RoleController::class, 'destroy']);
+
+    Route::get('roles/{id}/permissions', [RoleController::class, 'permissions']);
+    Route::put('roles/{id}/permissions', [RoleController::class, 'assignPermissions']);
+
+   //AdminProfile
+    Route::prefix('admin')->group(function () {
+        Route::get('profile/{id}', [AdminProfileController::class, 'show']);
+        Route::put('profile/{id}', [AdminProfileController::class, 'update']);
+        Route::put('profile/{id}/change-password', [AdminProfileController::class, 'changePassword']);
+    });
+
 });
-
-
-
 
