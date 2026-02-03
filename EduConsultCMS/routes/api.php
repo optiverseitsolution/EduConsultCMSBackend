@@ -146,21 +146,45 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // Role Routes
-    Route::get('roles', [RoleController::class, 'index']);
-    Route::post('roles', [RoleController::class, 'store']);
-    Route::get('roles/{id}', [RoleController::class, 'show']);
-    Route::put('roles/{id}', [RoleController::class, 'update']);
-    Route::delete('roles/{id}', [RoleController::class, 'destroy']);
+    Route::prefix('roles')->group(function () {
 
-    Route::get('roles/{id}/permissions', [RoleController::class, 'permissions']);
-    Route::put('roles/{id}/permissions', [RoleController::class, 'assignPermissions']);
+        Route::get('/', [RoleController::class, 'index'])
+            ->name('roles.index');
 
-   //AdminProfile
-    Route::prefix('admin')->group(function () {
-        Route::get('profile/{id}', [AdminProfileController::class, 'show']);
-        Route::put('profile/{id}', [AdminProfileController::class, 'update']);
-        Route::put('profile/{id}/change-password', [AdminProfileController::class, 'changePassword']);
+        Route::post('/', [RoleController::class, 'store'])
+            ->name('roles.store');
+
+        Route::get('/{id}', [RoleController::class, 'show'])
+            ->name('roles.show');
+
+        Route::put('/{id}', [RoleController::class, 'update'])
+            ->name('roles.update');
+
+        Route::delete('/{id}', [RoleController::class, 'destroy'])
+            ->name('roles.destroy');
+
+        Route::get('/{id}/permissions', [RoleController::class, 'permissions'])
+            ->name('roles.permissions');
+
+        Route::put('/{id}/permissions', [RoleController::class, 'assignPermissions'])
+            ->name('roles.assign-permissions');
+
     });
+
+    // Admin Profile Routes
+    Route::prefix('admin')->group(function () {
+
+        Route::get('/profile/{id}', [AdminProfileController::class, 'show'])
+            ->name('admin.profile.show');
+
+        Route::put('/profile/{id}', [AdminProfileController::class, 'update'])
+            ->name('admin.profile.update');
+
+        Route::put('/profile/{id}/change-password', [AdminProfileController::class, 'changePassword'])
+            ->name('admin.profile.change-password');
+
+    });
+
 
 });
 
