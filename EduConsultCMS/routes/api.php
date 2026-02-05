@@ -15,6 +15,14 @@ use App\Http\Controllers\Api\AdminProfileController;
 use Illuminate\Support\Facades\Route;
 
 
+Route::any('/ping', function () {
+    return response()->json([
+        'pong' => true,
+        'method' => request()->method(),
+    ]);
+});
+
+
 // Public Routes
 Route::post('/register', [RegisterController::class, 'register'])
     ->name('register');
