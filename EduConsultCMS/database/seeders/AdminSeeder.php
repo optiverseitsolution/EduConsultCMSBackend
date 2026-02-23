@@ -14,7 +14,7 @@ class AdminSeeder extends Seeder
         // SUPER ADMIN
         // -----------------------------
         $superAdmin = User::firstOrCreate(
-            ['email' => 'admin@educonsult.com'],
+            ['email' => 'super-admin@gmail.com'],
             [
                 'name' => 'Super Admin',
                 'phone' => '9800000000',
@@ -29,7 +29,7 @@ class AdminSeeder extends Seeder
         // ADMIN
         // -----------------------------
         $admin = User::firstOrCreate(
-            ['email' => 'subadmin@educonsult.com'],
+            ['email' => 'admin@gmail.com'],
             [
                 'name' => 'Admin',
                 'phone' => '9811111111',

@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
+use App\Models\Role;
+use App\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 
 class PermissionSeeder extends Seeder
@@ -40,11 +40,15 @@ class PermissionSeeder extends Seeder
             foreach ($actions as $action) {
 
                 $name = $action . ' ' . $module;
+                $slug = str_replace(' ', '-', $name);
 
-                Permission::firstOrCreate([
-                    'name' => $name,
-                    'guard_name' => 'web'
-                ]);
+                Permission::firstOrCreate(
+                    ['name' => $name],
+                    [
+                        'slug' => $slug,
+                        'guard_name' => 'web'
+                    ]
+                );
             }
         }
 

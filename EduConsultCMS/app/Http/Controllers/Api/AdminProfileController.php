@@ -9,9 +9,14 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminProfileController extends Controller
 {
+    /**
+     * GET: /api/admin/profile/{id}
+     */
     public function show($id)
     {
-        $admin = User::find($id);
+        $admin = User::where('id', $id)
+            ->whereIn('role', ['Admin', 'Super Admin'])
+            ->first();
 
         if (!$admin) {
             return response()->json([
@@ -26,10 +31,14 @@ class AdminProfileController extends Controller
         ]);
     }
 
-    // PUT: /api/admin/profile/{id}
+    /**
+     * PUT: /api/admin/profile/{id}
+     */
     public function update(Request $request, $id)
     {
-        $admin = User::findOrFail($id);
+        $admin = User::where('id', $id)
+            ->whereIn('role', ['Admin', 'Super Admin'])
+            ->firstOrFail();
 
         $data = $request->validate([
             'name' => ['required', 'string', 'regex:/^[A-Za-z\s]+$/', 'max:50'],
@@ -38,14 +47,18 @@ class AdminProfileController extends Controller
             'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
         ]);
 
-        // Handle image upload
+        // ✅ Handle image upload
         if ($request->hasFile('image')) {
-            if ($admin->image && file_exists(public_path('images/admin/' . $admin->image))) {
-                unlink(public_path('images/admin/' . $admin->image));
+
+            $imagePath = public_path('images/admin/' . $admin->image);
+
+            if ($admin->image && file_exists($imagePath)) {
+                unlink($imagePath);
             }
 
             $imageName = time() . '.' . $request->image->extension();
             $request->image->move(public_path('images/admin'), $imageName);
+
             $admin->image = $imageName;
         }
 
@@ -61,16 +74,21 @@ class AdminProfileController extends Controller
         ]);
     }
 
-    // PUT: /api/admin/profile/{id}/change-password
+    /**
+     * PUT: /api/admin/profile/{id}/change-password
+     */
     public function changePassword(Request $request, $id)
     {
-        $admin = User::findOrFail($id);
+        $admin = User::where('id', $id)
+            ->whereIn('role', ['Admin', 'Super Admin'])
+            ->firstOrFail();
 
         $request->validate([
             'current_password' => 'required',
             'new_password' => 'required|min:8|confirmed'
         ]);
 
+        // ✅ Check current password
         if (!Hash::check($request->current_password, $admin->password)) {
             return response()->json([
                 'success' => false,
