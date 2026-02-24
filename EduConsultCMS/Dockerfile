@@ -81,4 +81,4 @@ RUN mkdir -p /var/run /var/log/nginx /var/log/supervisor
 
 EXPOSE 10000
 
-ENTRYPOINT ["/entrypoint.sh"]
+ENTRYPOINT ["docker/entrypoint.sh"]
